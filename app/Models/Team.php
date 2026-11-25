@@ -133,6 +133,7 @@ class Team extends Model implements SendsDiscord, SendsEmail, SendsGotify, Sends
             'use_instance_email_settings' => isDev(),
         ]);
         $this->discordNotificationSettings()->create();
+        $this->googleChatNotificationSettings()->create();
         $this->slackNotificationSettings()->create();
         $this->telegramNotificationSettings()->create();
         $this->pushoverNotificationSettings()->create();
@@ -357,6 +358,7 @@ class Team extends Model implements SendsDiscord, SendsEmail, SendsGotify, Sends
 
         return $this->getNotificationSettings('email')?->isEnabled() ||
             $this->getNotificationSettings('discord')?->isEnabled() ||
+            $this->getNotificationSettings('google_chat')?->isEnabled() ||
             $this->getNotificationSettings('slack')?->isEnabled() ||
             $this->getNotificationSettings('telegram')?->isEnabled() ||
             $this->getNotificationSettings('pushover')?->isEnabled() ||
@@ -555,6 +557,11 @@ class Team extends Model implements SendsDiscord, SendsEmail, SendsGotify, Sends
     public function discordNotificationSettings()
     {
         return $this->hasOne(DiscordNotificationSettings::class);
+    }
+
+    public function googleChatNotificationSettings()
+    {
+        return $this->hasOne(GoogleChatNotificationSettings::class);
     }
 
     public function telegramNotificationSettings()

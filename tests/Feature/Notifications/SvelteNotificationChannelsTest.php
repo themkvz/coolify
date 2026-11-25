@@ -107,6 +107,36 @@ test('the gotify page saves an event of the event list', function () {
     expect((bool) $this->team->gotifyNotificationSettings->fresh()->server_auto_update_gotify_notifications)->toBeFalse();
 });
 
+test('the google chat page enables the channel only with a webhook URL and hides it from members', function () {
+    $form = svelteChannelForm($this, 'google-chat', ['googleChatEnabled' => true, 'googleChatWebhookUrl' => null]);
+
+    $this->post('/notifications/google-chat/enabled', $form)->assertOk();
+    expect((bool) $this->team->googleChatNotificationSettings->fresh()->google_chat_enabled)->toBeFalse();
+
+    $webhookUrl = 'https://chat.googleapis.com/v1/spaces/AAA/messages?key=k&token=t';
+    $this->post('/notifications/google-chat/enabled', [...$form, 'googleChatWebhookUrl' => $webhookUrl])->assertOk();
+    $settings = $this->team->googleChatNotificationSettings->fresh();
+    expect((bool) $settings->google_chat_enabled)->toBeTrue()
+        ->and($settings->google_chat_webhook_url)->toBe($webhookUrl)
+        ->and(svelteChannelProps($this, 'google-chat')['form']['googleChatWebhookUrl'])->toBe($webhookUrl);
+
+    $member = User::factory()->create();
+    $member->teams()->attach($this->team, ['role' => 'member']);
+    $this->actingAs($member);
+    session(['currentTeam' => $this->team]);
+
+    expect(svelteChannelProps($this, 'google-chat')['form']['googleChatWebhookUrl'])->toBeNull();
+});
+
+test('the google chat page saves an event of the event list', function () {
+    $this->post('/notifications/google-chat/event', svelteChannelForm($this, 'google-chat', [
+        'property' => 'serverAutoUpdateGoogleChatNotifications',
+        'serverAutoUpdateGoogleChatNotifications' => true,
+    ]))->assertOk();
+
+    expect((bool) $this->team->googleChatNotificationSettings->fresh()->server_auto_update_google_chat_notifications)->toBeFalse();
+});
+
 test('the discord page saves the mention text', function () {
     $this->post('/notifications/discord', svelteChannelForm($this, 'discord', [
         'discordPingEnabled' => true,

@@ -581,7 +581,7 @@ class BuildSearchIndex
                 'type' => 'navigation',
                 'description' => 'Configure email, Discord, Telegram notifications',
                 'link' => route('notifications.email'),
-                'search_text' => 'notifications alerts email discord telegram slack pushover ntfy gotify',
+                'search_text' => 'notifications alerts email discord google chat telegram slack pushover ntfy gotify',
             ],
             [
                 'name' => 'Analytics',
@@ -673,6 +673,13 @@ class BuildSearchIndex
                 'description' => 'Configure Discord notifications',
                 'link' => route('notifications.discord'),
                 'search_text' => 'notifications alerts discord webhook',
+            ],
+            [
+                'name' => 'Google Chat Notifications',
+                'type' => 'navigation',
+                'description' => 'Configure Google Chat notifications',
+                'link' => route('notifications.google-chat'),
+                'search_text' => 'notifications alerts google chat webhook',
             ],
             [
                 'name' => 'Telegram Notifications',

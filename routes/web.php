@@ -157,6 +157,7 @@ use App\Livewire\ImageScan\ServerImageScanning;
 use App\Livewire\ImageScan\TeamImageScanning;
 use App\Livewire\Notifications\Discord as NotificationDiscord;
 use App\Livewire\Notifications\Email as NotificationEmail;
+use App\Livewire\Notifications\GoogleChat as NotificationGoogleChat;
 use App\Livewire\Notifications\Gotify as NotificationGotify;
 use App\Livewire\Notifications\Ntfy as NotificationNtfy;
 use App\Livewire\Notifications\Pushover as NotificationPushover;
@@ -587,6 +588,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::ui('/email', NotificationEmail::class, [NotificationEmailController::class, 'show'])->name('notifications.email');
         Route::ui('/telegram', NotificationTelegram::class, [NotificationChannelController::class, 'telegram'])->name('notifications.telegram');
         Route::ui('/discord', NotificationDiscord::class, [NotificationChannelController::class, 'discord'])->name('notifications.discord');
+        Route::ui('/google-chat', NotificationGoogleChat::class, [NotificationChannelController::class, 'googleChat'])->name('notifications.google-chat');
         Route::ui('/slack', NotificationSlack::class, [NotificationChannelController::class, 'slack'])->name('notifications.slack');
         Route::ui('/pushover', NotificationPushover::class, [NotificationChannelController::class, 'pushover'])->name('notifications.pushover');
         Route::ui('/webhook', NotificationWebhook::class, [NotificationChannelController::class, 'webhook'])->name('notifications.webhook');
@@ -604,7 +606,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/smtp-server/delete', 'deleteServer')->name('smtp-server.delete');
         });
         Route::post('/discord/ping', [NotificationChannelController::class, 'togglePing'])->name('notifications.discord.ping');
-        Route::controller(NotificationChannelController::class)->prefix('/{channel}')->whereIn('channel', ['discord', 'telegram', 'slack', 'pushover', 'ntfy', 'gotify', 'webhook'])->name('notifications.channel.')->group(function () {
+        Route::controller(NotificationChannelController::class)->prefix('/{channel}')->whereIn('channel', ['discord', 'google-chat', 'telegram', 'slack', 'pushover', 'ntfy', 'gotify', 'webhook'])->name('notifications.channel.')->group(function () {
             Route::post('/', 'save')->name('save');
             Route::post('/enabled', 'toggleEnabled')->name('enabled');
             Route::post('/event', 'toggleEvent')->name('event');

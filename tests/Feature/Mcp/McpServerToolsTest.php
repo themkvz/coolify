@@ -844,6 +844,7 @@ test('manage_notifications never returns channel secrets', function (string $cha
     'email smtp password' => ['email', ['smtp_password' => 'SMTP_PASSWORD_VALUE', 'resend_api_key' => 'RESEND_KEY_VALUE'], 'SMTP_PASSWORD_VALUE'],
     'email resend key' => ['email', ['resend_api_key' => 'RESEND_KEY_VALUE'], 'RESEND_KEY_VALUE'],
     'slack webhook' => ['slack', ['slack_webhook_url' => 'https://hooks.slack.com/services/SLACK_SECRET_PATH'], 'SLACK_SECRET_PATH'],
+    'google chat webhook' => ['google_chat', ['google_chat_webhook_url' => 'https://chat.googleapis.com/v1/spaces/AAA/messages?key=GCHAT_SECRET_KEY&token=tok'], 'GCHAT_SECRET_KEY'],
     'telegram token' => ['telegram', ['telegram_token' => 'TELEGRAM_TOKEN_VALUE', 'telegram_chat_id' => '123'], 'TELEGRAM_TOKEN_VALUE'],
     'pushover keys' => ['pushover', ['pushover_user_key' => 'PUSHOVER_USER_VALUE', 'pushover_api_token' => 'PUSHOVER_TOKEN_VALUE'], 'PUSHOVER_'],
     'gotify token' => ['gotify', ['gotify_url' => 'https://example.com', 'gotify_token' => 'GOTIFY_TOKEN_VALUE'], 'GOTIFY_TOKEN_VALUE'],

@@ -207,6 +207,7 @@ export const routes: ParityRoute[] = [
     { name: 'onboarding-complete', path: '/onboarding?step=create-resource&selectedServerType=localhost&selectedExistingServer=0&selectedProject=1' },
     { name: 'notifications-email', path: '/notifications/email' },
     { name: 'notifications-discord', path: '/notifications/discord' },
+    { name: 'notifications-google-chat', path: '/notifications/google-chat' },
     { name: 'notifications-telegram', path: '/notifications/telegram' },
     { name: 'notifications-slack', path: '/notifications/slack' },
     { name: 'notifications-pushover', path: '/notifications/pushover' },

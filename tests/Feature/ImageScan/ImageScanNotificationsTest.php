@@ -29,6 +29,7 @@ use App\Models\User;
 use App\Notifications\Application\DeploymentFailed;
 use App\Notifications\Channels\EmailChannel;
 use App\Notifications\Channels\TelegramChannel;
+use App\Notifications\Dto\GoogleChatMessage;
 use App\Notifications\ImageScan\ExploitedProblemFound;
 use App\Notifications\ImageScan\VulnerabilityDigest;
 use App\Services\ImageScan\ResourceScans;
@@ -275,6 +276,9 @@ function notifyChatPayloads(object $notification): array
 {
     return [
         'discord' => json_encode($notification->toDiscord()->toPayload()),
+        'google_chat' => json_encode((method_exists($notification, 'toGoogleChat')
+            ? $notification->toGoogleChat()
+            : GoogleChatMessage::fromSlack($notification->toSlack()))->toPayload()),
         'slack' => json_encode(get_object_vars($notification->toSlack())),
         'telegram' => json_encode($notification->toTelegram()),
         'pushover' => json_encode($notification->toPushover()->toPayload('token', 'user')),
@@ -1079,17 +1083,19 @@ describe('content', function () {
         ]);
 
         $discord = $digest->toDiscord()->toPayload()['embeds'][0]['description'];
+        $googleChat = $digest->toGoogleChat()->toPayload()['text'];
         $telegram = $digest->toTelegram()['message'];
         $slack = $digest->toSlack()->description;
         $pushover = $digest->toPushover()->toPayload('token', 'user')['message'];
         $ntfy = $digest->toNtfy()->toPayload('topic')['message'];
 
         expect(mb_strlen($discord))->toBeLessThanOrEqual(4096)->toBeGreaterThan(3000)
+            ->and(mb_strlen($googleChat))->toBeLessThanOrEqual(4096)->toBeGreaterThan(3000)
             ->and(mb_strlen($telegram))->toBeLessThanOrEqual(4096)->toBeGreaterThan(3000)
             ->and(mb_strlen($slack))->toBeLessThanOrEqual(3000)->toBeGreaterThan(2000)
             ->and(mb_strlen($pushover))->toBeLessThanOrEqual(1024)
             ->and(strlen($ntfy))->toBeLessThanOrEqual(4096);
-        foreach ([$discord, $telegram, $slack, $pushover, $ntfy] as $text) {
+        foreach ([$discord, $googleChat, $telegram, $slack, $pushover, $ntfy] as $text) {
             expect($text)->toMatch('/And \d+ more\./');
         }
         expect(count($digest->toWebhook()['resources']))->toBe(60);
@@ -1110,6 +1116,7 @@ describe('content', function () {
         expect(mb_strlen($notification->toPushover()->toPayload('token', 'user')['message']))->toBeLessThanOrEqual(1024)
             ->and(strlen($notification->toNtfy()->toPayload('topic')['message']))->toBeLessThanOrEqual(4096)
             ->and(mb_strlen($notification->toDiscord()->toPayload()['embeds'][0]['description']))->toBeLessThanOrEqual(4096)
+            ->and(mb_strlen($notification->toGoogleChat()->toPayload()['text']))->toBeLessThanOrEqual(4096)
             ->and($mail)->toContain('CVE-2026-0002')
             ->and($mail)->toContain('2 problems that attackers are using');
     });

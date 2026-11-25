@@ -57,6 +57,7 @@ final class NotificationPage
         return settingsSearchItems(['Notifications' => [
             ['label' => 'Email', 'route' => 'notifications.email'],
             ['label' => 'Discord', 'route' => 'notifications.discord'],
+            ['label' => 'Google Chat', 'route' => 'notifications.google-chat'],
             ['label' => 'Telegram', 'route' => 'notifications.telegram'],
             ['label' => 'Slack', 'route' => 'notifications.slack'],
             ['label' => 'Pushover', 'route' => 'notifications.pushover'],

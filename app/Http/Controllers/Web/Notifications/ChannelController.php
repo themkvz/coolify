@@ -16,7 +16,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The Svelte (Inertia) versions of the Discord, Telegram, Slack, Pushover, Ntfy, Gotify, and Webhook notification pages
+ * The Svelte (Inertia) versions of the Discord, Google Chat, Telegram, Slack, Pushover, Ntfy, Gotify, and Webhook notification pages
  * (Livewire\Notifications\*). Every mutation authorizes `update` (the test: `sendTest`) on the settings of the
  * current team, like the Livewire actions, and answers with the page: its `form` prop is the form after the
  * request, as the Livewire properties would be. Like handleError(), a failed action is only an error toast.
@@ -45,6 +45,13 @@ class ChannelController extends Controller
             'extras' => [
                 'discordPingEnabled' => ['rules' => ['boolean'], 'bool' => true],
                 'discordPingText' => ['rules' => ['nullable', 'string', 'max:500']],
+            ],
+        ],
+        'google-chat' => [
+            'name' => 'Google Chat',
+            'description' => 'Send team notifications to a Google Chat space through an incoming webhook.',
+            'fields' => [
+                'googleChatWebhookUrl' => ['label' => 'Webhook URL', 'helper' => 'Create an incoming webhook for a Google Chat space and paste its URL here.', 'wide' => true, 'url' => true, 'required' => 'Google Chat Webhook URL is required.'],
             ],
         ],
         'telegram' => [
@@ -112,6 +119,11 @@ class ChannelController extends Controller
     public function discord(): Response
     {
         return $this->render('discord');
+    }
+
+    public function googleChat(): Response
+    {
+        return $this->render('google-chat');
     }
 
     public function telegram(): Response
@@ -187,7 +199,7 @@ class ChannelController extends Controller
             Validator::make($form, $rules, $messages)->validate();
             $this->saveForm($team, $settings, $channel, $form);
         } catch (\Throwable $e) {
-            $form[$this->enabledProperty($channel)] = (bool) $settings->refresh()->{$channel.'_enabled'};
+            $form[$this->enabledProperty($channel)] = (bool) $settings->refresh()->{$this->channelKey($channel).'_enabled'};
 
             return $this->failed($request, $channel, $form, $e);
         }
@@ -249,7 +261,7 @@ class ChannelController extends Controller
         $form = $this->submittedForm($request, $channel);
 
         try {
-            $result = SendTestNotification::run($team, $settings, $channel);
+            $result = SendTestNotification::run($team, $settings, $this->channelKey($channel));
         } catch (\Throwable $e) {
             return $this->failed($request, $channel, $form, $e);
         }
@@ -273,7 +285,7 @@ class ChannelController extends Controller
         if ($settings instanceof NtfyNotificationSettings) {
             $settings->clearUnusedCredentials();
         }
-        SaveNotificationSettings::run($settings, $team, $channel);
+        SaveNotificationSettings::run($settings, $team, $this->channelKey($channel));
         refreshSession();
     }
 
@@ -331,9 +343,14 @@ class ChannelController extends Controller
         return $properties;
     }
 
+    private function channelKey(string $channel): string
+    {
+        return str_replace('-', '_', $channel);
+    }
+
     private function enabledProperty(string $channel): string
     {
-        return $channel.'Enabled';
+        return Str::camel($channel).'Enabled';
     }
 
     /**
@@ -361,7 +378,7 @@ class ChannelController extends Controller
     private function savedForm(Model $settings, string $channel): array
     {
         $canUpdate = auth()->user()->can('update', $settings);
-        $form = [$this->enabledProperty($channel) => (bool) $settings->{$channel.'_enabled'}];
+        $form = [$this->enabledProperty($channel) => (bool) $settings->{$this->channelKey($channel).'_enabled'}];
         foreach (array_keys(self::CHANNELS[$channel]['fields']) as $property) {
             $form[$property] = $canUpdate ? $settings->getAttribute(Str::snake($property)) : null;
         }
@@ -390,7 +407,7 @@ class ChannelController extends Controller
     private function settings(string $channel): array
     {
         $team = auth()->user()->currentTeam();
-        $settings = $team->{$channel.'NotificationSettings'};
+        $settings = $team->{Str::camel($channel).'NotificationSettings'};
         $this->authorize('view', $settings);
 
         return [$team, $settings];

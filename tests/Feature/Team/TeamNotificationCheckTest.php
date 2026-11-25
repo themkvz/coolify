@@ -26,6 +26,12 @@ describe('isAnyNotificationEnabled', function () {
         expect($this->team->isAnyNotificationEnabled())->toBeTrue();
     });
 
+    test('returns true when google chat notifications are enabled', function () {
+        $this->team->googleChatNotificationSettings->update(['google_chat_enabled' => true]);
+
+        expect($this->team->isAnyNotificationEnabled())->toBeTrue();
+    });
+
     test('returns true when slack notifications are enabled', function () {
         $this->team->slackNotificationSettings->update(['slack_enabled' => true]);
 

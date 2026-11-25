@@ -19,7 +19,7 @@
 </script>
 
 <script lang="ts">
-    // livewire/notifications/{discord,telegram,slack,pushover,ntfy,gotify,webhook}.blade.php with
+    // livewire/notifications/{discord,googlechat,telegram,slack,pushover,ntfy,gotify,webhook}.blade.php with
     // components/notification/{channel-actions,event-grid}.blade.php. Web\Notifications\ChannelController answers each
     // request with the page; its `form` prop is the form after the request, like the Livewire properties.
     import { router } from '@inertiajs/svelte';

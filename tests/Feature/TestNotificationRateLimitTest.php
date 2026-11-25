@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Notifications\Discord;
+use App\Livewire\Notifications\GoogleChat;
 use App\Livewire\Notifications\Gotify;
 use App\Livewire\Notifications\Ntfy;
 use App\Livewire\Notifications\Pushover;
@@ -43,6 +44,7 @@ test('repeated test notifications of a channel send one notification in the rate
     'webhook' => Webhook::class,
     'slack' => Slack::class,
     'discord' => Discord::class,
+    'google_chat' => GoogleChat::class,
     'pushover' => Pushover::class,
     'ntfy' => Ntfy::class,
     'gotify' => Gotify::class,
